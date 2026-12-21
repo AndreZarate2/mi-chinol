@@ -1,0 +1,51 @@
+name: Publicar regalo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '49 4 31 12 *'
+    - cron: '6,21,48 5 31 12 *'
+    - cron: '17 6,10 31 12 *'
+    - cron: '49 4 1 1 *'
+    - cron: '6,21,48 5 1 1 *'
+    - cron: '17 6,10 1 1 *'
+permissions:
+  contents: read
+concurrency:
+  group: publicacion-pages
+  cancel-in-progress: false
+jobs:
+  preparar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Revisar tamaño, rutas, integridad y horarios
+        run: python3 .github/preparar.py --check
+      - name: Preparar archivos según la hora UTC de GitHub
+        env:
+          EVENT: ${{ github.event_name }}
+          CAPITULOS: ${{ secrets.CAPITULOS }}
+        run: python3 .github/preparar.py
+      - name: Empaquetar sitio estático
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+          retention-days: 1
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: pages
+        uses: actions/deploy-pages@v4

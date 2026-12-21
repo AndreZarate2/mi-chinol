@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070e24">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:">
+<title>Para Nicole ♡</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ctext x='0' y='33' font-size='38' fill='%23efa989'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./arte/historia.js"></script>
+  <link rel="stylesheet" crossorigin href="./arte/index.css">
+</head>
+<body>
+<div id="sky"></div><div id="veil"></div><canvas id="stars" aria-hidden="true"></canvas>
+<header>
+<button id="brand" aria-label="Para Nicole, leer dedicatoria">
+<svg viewBox="0 0 52 50" fill="none" aria-hidden="true"><ellipse cx="24" cy="26" rx="23" ry="9" transform="rotate(-36 24 26)" stroke="currentColor" stroke-width=".8"/><path fill="currentColor" d="M24 5C26 21 27 23 39 25 27 27 26 29 24 45 22 29 21 27 9 25 21 23 22 21 24 5M40 3q.6 6 6 7-5.4 1-6 7-.6-6-6-7 5.4-1 6-7M6 13q.6 4 4 4-3.4 0-4 5-.6-5-4-5 3.4 0 4-4"/></svg><i>Para Nicole</i></button>
+<button id="back" hidden><span data-icon="left"></span> Inicio</button>
+<div id="sound">
+<div id="music"><button id="toggle" aria-label="Reproducir música"><span class="wave"><b></b><b></b><b></b><b></b><b></b></span><span id="state">Música</span></button><button id="mix" aria-label="Controles de música" aria-expanded="false" data-icon="down"></button></div>
+<div id="deck" hidden>
+<div><strong>Amor, Amor</strong><small>Carla Morrison</small></div>
+<button id="play" aria-label="Reproducir o pausar"></button>
+<input id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Posición">
+<div class="volume"><button id="mute" aria-label="Silenciar o activar"></button><input id="vol" type="range" min="0" max="1" step=".01" value=".55" aria-label="Volumen"></div>
+</div></div>
+</header>
+<audio id="track" loop preload="none"></audio>
+<div id="preview" hidden><button id="previewBtn">Vista previa</button><div id="tools" hidden>
+<button data-sim="0">Antes del 31</button><button data-sim="1">31 de diciembre</button><button data-sim="2">1 de enero</button>
+<button data-jump="question">Pregunta</button><button data-jump="case">Estuche</button><button data-jump="reveal">Revelación</button><button id="end">Cerrar vista previa</button></div></div>
+<main id="home">
+<div class="hero">
+<div class="ornament" aria-hidden="true"><span></span><b>✦</b><span></span></div>
+<h1>Tú, yo y todo lo que<br><i>nos queda por vivir</i></h1>
+<p>Mi Chinol, te guardé dos sorpresas.<br>Una para tu día y otra para empezar el año juntos.</p>
+</div>
+<div id="portals"></div>
+<footer><div class="ornament"><span></span><button id="heart" aria-label="Corazón"><svg viewBox="0 0 32 30"><defs><linearGradient id="gold" x1="0" y1="0" x2="0.4" y2="1"><stop stop-color="#fff8df"/><stop offset=".5" stop-color="#ffd194"/><stop offset="1" stop-color="#cf824b"/></linearGradient></defs><path fill="url(#gold)" d="M16 28C10 23 1 17 1 9.5C1 .3 12-1 16 6 20-1 31 .3 31 9.5 31 17 22 23 16 28Z"/></svg></button><span></span></div></footer>
+</main>
+<main id="scene" hidden></main>
+<dialog id="note"><button class="x" data-icon="x" aria-label="Cerrar"></button><section></section></dialog>
+<dialog id="secret"><div class="ornament"><span></span>✦<span></span></div><h2>Nuestro pequeño secreto</h2>
+<div id="dots"></div><p role="status" id="feedback"></p>
+<div id="pad"></div>
+<label id="fileLabel" hidden>Elegir mi pase<input id="pass" type="file" accept=".nicole,application/octet-stream"></label>
+</dialog>
+<dialog id="viewer"><button hidden id="rotate" data-icon="again" aria-label="Girar video"></button><button class="x" aria-label="Cerrar" data-icon="x"></button><div id="frame"></div><div class="viewerNav"><button id="prev" data-icon="left" aria-label="Anterior"></button><span id="count"></span><button id="next" data-icon="right" aria-label="Siguiente"></button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Activa JavaScript para abrir tu regalo, Nicole.</noscript>
+</body></html>
