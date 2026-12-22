@@ -7,16 +7,16 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob:">
-<title>Para Nicole ♡</title>
+<title>Para Nico ♡</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ctext x='0' y='33' font-size='38' fill='%23efa989'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./arte/historia.js"></script>
-  <link rel="stylesheet" crossorigin href="./arte/index.css">
+  <script type="module" crossorigin src="./arte/historia.js?v=2"></script>
+  <link rel="stylesheet" crossorigin href="./arte/index.css?v=2">
 </head>
 <body>
 <div id="sky"></div><div id="veil"></div><canvas id="stars" aria-hidden="true"></canvas>
 <header>
-<button id="brand" aria-label="Para Nicole, leer dedicatoria">
-<svg viewBox="0 0 52 50" fill="none" aria-hidden="true"><ellipse cx="24" cy="26" rx="23" ry="9" transform="rotate(-36 24 26)" stroke="currentColor" stroke-width=".8"/><path fill="currentColor" d="M24 5C26 21 27 23 39 25 27 27 26 29 24 45 22 29 21 27 9 25 21 23 22 21 24 5M40 3q.6 6 6 7-5.4 1-6 7-.6-6-6-7 5.4-1 6-7M6 13q.6 4 4 4-3.4 0-4 5-.6-5-4-5 3.4 0 4-4"/></svg><i>Para Nicole</i></button>
+<button id="brand" aria-label="Para Nico, leer dedicatoria">
+<svg viewBox="0 0 52 50" fill="none" aria-hidden="true"><ellipse cx="24" cy="26" rx="23" ry="9" transform="rotate(-36 24 26)" stroke="currentColor" stroke-width=".8"/><path fill="currentColor" d="M24 5C26 21 27 23 39 25 27 27 26 29 24 45 22 29 21 27 9 25 21 23 22 21 24 5M40 3q.6 6 6 7-5.4 1-6 7-.6-6-6-7 5.4-1 6-7M6 13q.6 4 4 4-3.4 0-4 5-.6-5-4-5 3.4 0 4-4"/></svg><i>Para Nico</i></button>
 <button id="back" hidden><span data-icon="left"></span> Inicio</button>
 <div id="sound">
 <div id="music"><button id="toggle" aria-label="Reproducir música"><span class="wave"><b></b><b></b><b></b><b></b><b></b></span><span id="state">Música</span></button><button id="mix" aria-label="Controles de música" aria-expanded="false" data-icon="down"></button></div>
@@ -27,7 +27,7 @@
 <div class="volume"><button id="mute" aria-label="Silenciar o activar"></button><input id="vol" type="range" min="0" max="1" step=".01" value=".55" aria-label="Volumen"></div>
 </div></div>
 </header>
-<audio id="track" loop preload="none"></audio>
+<audio id="track" loop preload="none" src="./arte/amor.mp3"></audio>
 <div id="preview" hidden><button id="previewBtn">Vista previa</button><div id="tools" hidden>
 <button data-sim="0">Antes del 31</button><button data-sim="1">31 de diciembre</button><button data-sim="2">1 de enero</button>
 <button data-jump="question">Pregunta</button><button data-jump="case">Estuche</button><button data-jump="reveal">Revelación</button><button id="end">Cerrar vista previa</button></div></div>
@@ -45,9 +45,8 @@
 <dialog id="secret"><div class="ornament"><span></span>✦<span></span></div><h2>Nuestro pequeño secreto</h2>
 <div id="dots"></div><p role="status" id="feedback"></p>
 <div id="pad"></div>
-<label id="fileLabel" hidden>Elegir mi pase<input id="pass" type="file" accept=".nicole,application/octet-stream"></label>
 </dialog>
 <dialog id="viewer"><button hidden id="rotate" data-icon="again" aria-label="Girar video"></button><button class="x" aria-label="Cerrar" data-icon="x"></button><div id="frame"></div><div class="viewerNav"><button id="prev" data-icon="left" aria-label="Anterior"></button><span id="count"></span><button id="next" data-icon="right" aria-label="Siguiente"></button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<noscript>Activa JavaScript para abrir tu regalo, Nicole.</noscript>
+<noscript>Activa JavaScript para abrir tu regalo, amor.</noscript>
 </body></html>

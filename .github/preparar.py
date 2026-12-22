@@ -10,19 +10,19 @@ def verify():
  for t,result in [(OPEN['c']-1,(False,False)),(OPEN['c'],(True,False)),(OPEN['a']-1,(True,False)),(OPEN['a'],(True,True))]:
   assert tuple(schedule(t).values())==result
  files=json.loads((ROOT/'.github/archivos.json').read_bytes())
- assert set(['index.html','fecha.json','sellos.json','datos/c.bin','datos/a.bin','datos/m.bin']).issubset(files)
+ assert set(['index.html','fecha.json','sellos.json','datos/c.bin','datos/a.bin','datos/f.bin','arte/amor.mp3']).issubset(files)
  assert sum((ROOT/f).stat().st_size for f in files)<300_000_000
  for name,digest in files.items():
   p=ROOT/name
   assert p.resolve().is_relative_to(ROOT) and not p.is_symlink() and p.is_file()
   assert p.stat().st_size < 24*1024*1024
-  assert re.fullmatch(r'(index.html|robots.txt|fecha.json|sellos.json|.nojekyll|arte/[\w.-]+\.(js|css|webp|woff2|txt)|datos/[a-f0-9m]+\.bin)',name)
+  assert re.fullmatch(r'(index.html|robots.txt|fecha.json|sellos.json|.nojekyll|arte/amor\.mp3|arte/[\w.-]+\.(js|css|webp|woff2|txt)|datos/[a-f0-9m]+\.bin)',name)
   assert hashlib.sha256(p.read_bytes()).hexdigest()==digest, 'Falta un archivo o cambió su contenido'
  assert not any(json.loads((ROOT/'fecha.json').read_bytes()).values())
  assert 'window.__local=' not in (ROOT/'index.html').read_text()
- for match in re.findall(r'(?:href|src)="\./([^"]+)"',(ROOT/'index.html').read_text()):assert match in files
+ for match in re.findall(r'(?:href|src)="\./([^"]+)"',(ROOT/'index.html').read_text()):assert match.partition("?")[0] in files
  for path in (ROOT/'arte').glob('*.css'):
-  for match in re.findall(r'url\(\.\./([^)]+)\)',path.read_text()):assert match in files
+  for match in re.findall(r'url\(\.\./([^)]+)\)',path.read_text()):assert match.partition("?")[0] in files
  return files
 def validate(secret):
  try:

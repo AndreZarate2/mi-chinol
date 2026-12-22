@@ -9,6 +9,7 @@ __pycache__/
 *.mov
 *.MOV
 *.mp3
+!arte/amor.mp3
 *.jpg
 *.jpeg
 *.JPG
