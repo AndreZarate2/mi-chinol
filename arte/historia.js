@@ -201,8 +201,7 @@ function g(e) {
     (d(`toast`).hidden = !1),
     (tt = setTimeout(() => (d(`toast`).hidden = !0), 4200));
 }
-var _ = `Se cortó la conexión. Inténtalo una vez más.`,
-  nt = `Abre el enlace completo que te envié, mi Chinol.`;
+var _ = "Se cortó la conexión. Inténtalo una vez más.";
 function rt(e, t) {
   (d(`note`).querySelector(`section`).innerHTML =
     m +
@@ -316,9 +315,6 @@ async function st(e, t, n) {
   );
 }
 var y = window.__local,
-  ct = location.hash.slice(1),
-  lt = y?.i || (/^[\w-]{43}$/.test(ct) ? ct : null),
-  ut = null,
   x = {},
   S = null,
   dt = 0,
@@ -397,8 +393,10 @@ for (let e of cn) {
     (r.onclick = () => rr(e)),
     d(`portals`).append(r);
 }
-var ln = 0,
-  un = !1,
+var nextSync = 0,
+  syncing = false,
+  pendingDoor = null,
+  lastSyncFailed = false,
   dn = 0,
   er = 0,
   tr = () =>
@@ -427,9 +425,7 @@ function E() {
           i === `open`
             ? `<span class="enter">Abrir capítulo ` + p(`right`) + `</span>`
             : i === `wait`
-              ? `<span class="wait">` +
-                (lt ? `Un poquito más…` : `Abre tu enlace completo`) +
-                `</span>`
+              ? `<span class="wait">` + "Preparando tu regalo…" + `</span>`
               : [`Días`, `Hrs`, `Min`, `Seg`]
                   .map(
                     (e) =>
@@ -452,72 +448,162 @@ function E() {
     }
   }
 }
-async function D(e = !1) {
-  if (y || un || S || document.hidden || (x.a && x.c)) return;
-  let t = cn.some((e) => !x[e] && tr() >= T[e] - 6e4);
-  if (!(!e && performance.now() - ln < (t ? 12e3 : 24e4))) {
-    (un = !0), (ln = performance.now());
-    try {
-      let e = await fetch(`./fecha.json?rev=` + Math.floor(Date.now() / 1e4), {
-        cache: `no-store`,
-        credentials: `omit`,
-        signal: an(8e3),
-      });
-      if (!e.ok) throw Error();
-      let t = Date.parse(e.headers.get(`Date`)),
-        n = Number(e.headers.get(`Age`)) || 0;
-      t && n < 10800 && (dn = t + 1e3 * n - Date.now());
-      let r = await e.json();
-      if (ut) {
-        for (let e of cn)
-          if (r[e] && !x[e]) {
-            let t = await ot(await st(ut, v(r[e]), `fecha-` + e));
-            S || (x[e] = t);
-          }
-      }
-    } catch {
-    } finally {
-      (un = !1), E();
-    }
+// Only a scheduled release from Pages can open a chapter for visitors.
+// The URL, device clock and private preview session are independent.
+const sealedChapters = Object.freeze({
+  c: "C59IIqEKpx73nraTWL7Clyxn6cJVAjHGUe-p817l1LOPPeruJp9imaKVEIPskk_5M3d7olaphes00exh",
+  a: "_v3daJAB_czHvgoiU_5PGDdU9v-BMkE-0hm5BY8d-lBhFVHIueu3l1G4gOp8S-J7Fer5T5iywUAArYjs",
+});
+async function publicChapter(id, ticket) {
+  if (!/^[A-Za-z0-9_-]{80}$/.test(ticket))
+    throw Error("Publicación incompleta");
+  const context = it("mi-chinol/pages/v3/" + id);
+  const material = await crypto.subtle.importKey(
+    "raw",
+    v(ticket),
+    "HKDF",
+    false,
+    ["deriveKey"],
+  );
+  const wrapping = await crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: context },
+    material,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"],
+  );
+  const raw = await st(
+    wrapping,
+    v(sealedChapters[id]),
+    "mi-chinol/pages/v3/" + id,
+  );
+  try {
+    return await ot(raw);
+  } finally {
+    raw.fill(0);
   }
 }
-async function rr(e) {
-  if (nr(e)) ea(e, e === `c` ? `letterbox` : `year`);
-  else {
-    let t = tr() < T[e];
-    rt(
-      t ? `Todavía es un secreto…` : `Ya casi, mi Chinol`,
-      t
-        ? `<p>` +
-            (e === `c`
-              ? `Tu regalo de cumpleaños te espera el 31 de diciembre de 2026.`
-              : `Tu segunda sorpresa se abre el 1 de enero de 2027.`) +
-            `</p><p>Vuelve a medianoche, amor. Te amo muchísimo.</p>`
-        : `<p>` +
-            (lt
-              ? `Estoy esperando la señal para abrir tu regalo. Si te quedas aquí, se abrirá en cuanto esté listo.`
-              : nt) +
-            `</p>`,
-    ),
-      S || D(!0);
+function enterPublished(id) {
+  return ea(id, id === "c" ? "letterbox" : "year");
+}
+function updateNotice() {
+  const id = pendingDoor;
+  const dialog = d("note");
+  if (!id || !dialog.open || S || document.hidden) return;
+  if (x[id]) {
+    pendingDoor = null;
+    dialog.close();
+    enterPublished(id);
+    return;
+  }
+  if (tr() < T[id]) return;
+  const title = dialog.querySelector("h2");
+  const message = dialog.querySelector(".openingMessage");
+  if (!title || !message) return;
+  title.textContent = "Ya casi, mi Chinol";
+  const text = lastSyncFailed
+    ? "Estoy intentando conectar de nuevo. Tu regalo se abrirá aquí en cuanto vuelva la conexión."
+    : "Estoy preparando tu sorpresa, amor. Se abrirá aquí en cuanto esté lista.";
+  if (message.textContent !== text) {
+    const line = document.createElement("p");
+    line.textContent = text;
+    message.replaceChildren(line);
   }
 }
-d(`note`).addEventListener(`close`, () => {
-  d(`note`).querySelector(`section`).replaceChildren();
-}),
-  E(),
-  (async function () {
-    crypto.subtle
-      ? (lt && (ut = await ot(v(lt))), D(!0))
-      : g(`Abre tu regalo en un navegador actualizado y con conexión segura.`);
-  })(),
-  setInterval(() => {
-    document.hidden || (E(), D()), ti();
-  }, 1e3),
-  window.addEventListener(`online`, () => D(!0)),
-  document.addEventListener(`visibilitychange`, () => {
-    ti(), E(), D(!0);
-  });
+async function D(force = false) {
+  if (y || S || document.hidden || syncing || (x.c && x.a)) return;
+  if (!force && performance.now() < nextSync) return;
+  syncing = true;
+  lastSyncFailed = false;
+  try {
+    const response = await fetch("./fecha.json?v=3&rev=" + Date.now(), {
+      cache: "no-store",
+      credentials: "omit",
+      signal: an(8000),
+    });
+    if (!response.ok) throw Error();
+    const stamp = Date.parse(response.headers.get("Date"));
+    const age = Number(response.headers.get("Age")) || 0;
+    if (Number.isFinite(stamp) && age >= 0 && age < 10800)
+      dn = stamp + age * 1000 - Date.now();
+    const releases = await response.json();
+    await Promise.all(
+      cn.map(async (id) => {
+        if (!releases[id] || x[id]) return;
+        try {
+          const key = await publicChapter(id, releases[id]);
+          if (!S) x[id] = key;
+        } catch {
+          lastSyncFailed = true;
+        }
+      }),
+    );
+  } catch {
+    lastSyncFailed = true;
+  } finally {
+    syncing = false;
+    const left = Math.min(
+      ...cn.filter((id) => !x[id]).map((id) => T[id] - tr()),
+    );
+    const delay =
+      left > 0
+        ? Math.min(left, lastSyncFailed ? 4000 : 240000)
+        : left > -180000
+          ? 3000
+          : 12000;
+    nextSync = performance.now() + delay;
+    E();
+    updateNotice();
+  }
+}
+function rr(id) {
+  if (nr(id)) return enterPublished(id);
+  const before = tr() < T[id];
+  const dateMessage =
+    id === "c"
+      ? "Tu regalo de cumpleaños te espera el 31 de diciembre de 2026."
+      : "Tu segunda sorpresa se abre el 1 de enero de 2027.";
+  pendingDoor = id;
+  rt(
+    before ? "Todavía es un secreto…" : "Ya casi, mi Chinol",
+    '<div class="openingMessage">' +
+      (before
+        ? "<p>" +
+          dateMessage +
+          "</p><p>Vuelve a medianoche, amor. Te amo muchísimo.</p>"
+        : "<p>Estoy preparando tu sorpresa, amor. Se abrirá aquí en cuanto esté lista.</p>") +
+      "</div>",
+  );
+  if (!S) D(true);
+}
+d("note").addEventListener("close", () => {
+  pendingDoor = null;
+  d("note").querySelector("section").replaceChildren();
+});
+function refreshHome() {
+  ti();
+  E();
+  updateNotice();
+  if (!document.hidden) D(true);
+}
+E();
+if (crypto.subtle) D(true);
+else g("Abre tu regalo en un navegador actualizado y con conexión segura.");
+setInterval(() => {
+  ti();
+  if (document.hidden) return;
+  const expired = cn.some(
+    (id) => d("p" + id).dataset.mode === "count" && tr() >= T[id],
+  );
+  E();
+  updateNotice();
+  D(expired);
+}, 1000);
+window.addEventListener("online", refreshHome);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refreshHome();
+});
+document.addEventListener("visibilitychange", refreshHome);
 var O = d(`track`),
   A = !1,
   ir = !1,

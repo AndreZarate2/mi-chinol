@@ -34,11 +34,11 @@ def validate(secret):
    assert hashlib.sha256(codes[key].encode()).hexdigest()==signs[key]
   return codes
  except Exception:
-  raise SystemExit('Configura CAPITULOS con el valor completo del paquete correspondiente.') from None
+  raise SystemExit('Configura APERTURA_DIRECTA con el valor completo del paquete correspondiente.') from None
 def prepare():
  files=verify()
  if '--check' in sys.argv:return
- codes=validate(os.environ.pop('CAPITULOS',''))
+ codes=validate(os.environ.pop('APERTURA_DIRECTA',''))
  dest=ROOT/'_site'
  if dest.exists():shutil.rmtree(dest)
  for f in files:
@@ -47,7 +47,7 @@ def prepare():
  if os.environ.get('EVENT')=='schedule':
   for target in OPEN.values():
    diff=target-time.time()
-   if 0<diff<=900:time.sleep(diff+.25)
+   if 0<diff<=3300:time.sleep(diff+.25)
  allowed=schedule(time.time())
  released={k:codes[k] if allowed[k] else None for k in allowed}
  (dest/'fecha.json').write_text(json.dumps(released,separators=(',',':')))
