@@ -10,7 +10,10 @@ def verify():
  for t,result in [(OPEN['c']-1,(False,False)),(OPEN['c'],(True,False)),(OPEN['a']-1,(True,False)),(OPEN['a'],(True,True))]:
   assert tuple(schedule(t).values())==result
  files=json.loads((ROOT/'.github/archivos.json').read_bytes())
- assert set(['index.html','fecha.json','sellos.json','datos/c.bin','datos/a.bin','datos/f.bin','arte/amor.mp3']).issubset(files)
+ assert set(['index.html','fecha.json','sellos.json','datos/c.bin','datos/a.bin','arte/amor.mp3']).issubset(files)
+ assert 'datos/f.bin' not in files
+ assert 'id="secret"' not in (ROOT/'index.html').read_text()
+ assert 'openPreview' not in (ROOT/'arte/historia.js').read_text()
  assert sum((ROOT/f).stat().st_size for f in files)<300_000_000
  for name,digest in files.items():
   p=ROOT/name

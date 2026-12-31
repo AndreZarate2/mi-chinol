@@ -181,7 +181,6 @@ var re = (function () {
     pause: `M8 5v14m8-14v14`,
     sound: `M11 4 5 9H2v6h3l6 5ZM15 8q4 4 0 8m3-11q7 7 0 14`,
     silent: `M11 4 5 9H2v6h3l6 5ZM16 9l6 6m0-6-6 6`,
-    erase: `m9 5-7 7 7 7h13V5ZM12 9l6 6m-6 0 6-6`,
     again: `M3 4v6h6M3 10a9 9 0 1 1 2 8`,
     lens: `M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5`,
   },
@@ -314,15 +313,8 @@ async function st(e, t, n) {
     ),
   );
 }
-var y = window.__local,
-  x = {},
-  S = null,
-  dt = 0,
-  en = 0,
-  tn = 0,
-  C = (e) => (S ? S[e] : x[e]);
+const x = {};
 async function rn(e) {
-  if (y) return v(y.files[e]);
   let t = await fetch(`./datos/` + e + `.bin?v=2`, {
     cache: `no-store`,
     credentials: `omit`,
@@ -338,37 +330,6 @@ function an(e) {
 async function w(e, t) {
   if (!t) throw Error();
   return st(t, await rn(e), e);
-}
-// A fresh salt and authenticated envelope protect both preview keys.
-// Only the encrypted envelope is fetched. The code and the unlocked keys stay in memory.
-async function openPreview(digits) {
-  const record = await rn("f");
-  if (record.length !== 108) throw Error("Datos incompletos");
-  const seed = await crypto.subtle.importKey(
-    "raw",
-    it(digits),
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
-  const key = await crypto.subtle.deriveKey(
-    {
-      name: "PBKDF2",
-      salt: record.slice(0, 16),
-      hash: "SHA-256",
-      iterations: 2100000,
-    },
-    seed,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["decrypt"],
-  );
-  const raw = await st(key, record.slice(16), "vista-v2");
-  try {
-    return { c: await ot(raw.subarray(0, 32)), a: await ot(raw.subarray(32)) };
-  } finally {
-    raw.fill(0);
-  }
 }
 var T = {
     c: Date.parse(`2026-12-31T05:00:00Z`),
@@ -398,12 +359,8 @@ var nextSync = 0,
   pendingDoor = null,
   lastSyncFailed = false,
   dn = 0,
-  er = 0,
-  tr = () =>
-    S
-      ? [T.c - 9e7, T.c + 5492e3, T.a + 1e3][dt] + performance.now() - er
-      : Date.now() + dn,
-  nr = (e) => (S ? dt === 2 || (e === `c` && dt === 1) : !!x[e]);
+  tr = () => Date.now() + dn,
+  nr = (e) => !!x[e];
 function E() {
   for (let e of cn) {
     let t = d(`p` + e),
@@ -414,7 +371,6 @@ function E() {
       (i !== t.dataset.mode &&
         (i === `open` &&
           t.dataset.mode &&
-          !S &&
           (t.classList.add(`unseal`), l(e === `c` ? 0.3 : 0.7, 0.6)),
         (t.dataset.mode = i),
         (t.querySelector(`.when`).innerHTML =
@@ -449,7 +405,6 @@ function E() {
   }
 }
 // Only a scheduled release from Pages can open a chapter for visitors.
-// The URL, device clock and private preview session are independent.
 const sealedChapters = Object.freeze({
   c: "C59IIqEKpx73nraTWL7Clyxn6cJVAjHGUe-p817l1LOPPeruJp9imaKVEIPskk_5M3d7olaphes00exh",
   a: "_v3daJAB_czHvgoiU_5PGDdU9v-BMkE-0hm5BY8d-lBhFVHIueu3l1G4gOp8S-J7Fer5T5iywUAArYjs",
@@ -489,7 +444,7 @@ function enterPublished(id) {
 function updateNotice() {
   const id = pendingDoor;
   const dialog = d("note");
-  if (!id || !dialog.open || S || document.hidden) return;
+  if (!id || !dialog.open || document.hidden) return;
   if (x[id]) {
     pendingDoor = null;
     dialog.close();
@@ -511,7 +466,7 @@ function updateNotice() {
   }
 }
 async function D(force = false) {
-  if (y || S || document.hidden || syncing || (x.c && x.a)) return;
+  if (document.hidden || syncing || (x.c && x.a)) return;
   if (!force && performance.now() < nextSync) return;
   syncing = true;
   lastSyncFailed = false;
@@ -531,8 +486,7 @@ async function D(force = false) {
       cn.map(async (id) => {
         if (!releases[id] || x[id]) return;
         try {
-          const key = await publicChapter(id, releases[id]);
-          if (!S) x[id] = key;
+          x[id] = await publicChapter(id, releases[id]);
         } catch {
           lastSyncFailed = true;
         }
@@ -574,14 +528,13 @@ function rr(id) {
         : "<p>Estoy preparando tu sorpresa, amor. Se abrirá aquí en cuanto esté lista.</p>") +
       "</div>",
   );
-  if (!S) D(true);
+  D(true);
 }
 d("note").addEventListener("close", () => {
   pendingDoor = null;
   d("note").querySelector("section").replaceChildren();
 });
 function refreshHome() {
-  ti();
   E();
   updateNotice();
   if (!document.hidden) D(true);
@@ -590,7 +543,6 @@ E();
 if (crypto.subtle) D(true);
 else g("Abre tu regalo en un navegador actualizado y con conexión segura.");
 setInterval(() => {
-  ti();
   if (document.hidden) return;
   const expired = cn.some(
     (id) => d("p" + id).dataset.mode === "count" && tr() >= T[id],
@@ -682,185 +634,17 @@ d("play").onclick = d("toggle").onclick = () => {
 function sr(e) {
   (d(`deck`).hidden = !e), d(`mix`).setAttribute(`aria-expanded`, e);
 }
-(d(`mix`).onclick = () => sr(d(`deck`).hidden)),
-  document.addEventListener(`click`, (e) => {
-    e.composedPath().includes(d(`sound`)) || sr(!1),
-      e.composedPath().includes(d(`preview`)) || (d(`tools`).hidden = !0);
-  });
-var N = [],
-  P = ``,
-  cr = 0,
-  lr = 0,
-  F = !1,
-  L = 0,
-  R = d("secret");
-// This delay limits repeat attempts in this browser only.
-function rememberDelay() {
-  try {
-    localStorage.setItem("espera-v2", JSON.stringify([cr, lr]));
-  } catch {}
-}
-function readDelay() {
-  try {
-    const [count, until] = JSON.parse(
-      localStorage.getItem("espera-v2") || "[0,0]",
-    );
-    if (
-      Number.isInteger(count) &&
-      count >= 0 &&
-      count < 5 &&
-      Number.isFinite(until)
-    ) {
-      cr = count;
-      lr = until;
-    }
-  } catch {}
-}
-d("heart").onclick = () => {
-  if (S) {
-    d("tools").hidden = false;
-    return;
-  }
-  const now = performance.now();
-  N = N.filter((time) => now - time <= 4000);
-  N.push(now);
-  if (N.length < 5) return;
-  N = [];
-  P = "";
-  L++;
-  F = false;
-  readDelay();
-  z();
-  d("feedback").textContent =
-    lr > Date.now() ? "Espera un momento antes de volver a intentar." : "";
-  R.showModal();
-};
-document.addEventListener("pointerdown", (event) => {
-  if (!event.target.closest("#heart")) N = [];
+d("mix").onclick = () => sr(d("deck").hidden);
+document.addEventListener("click", (e) => {
+  if (!e.composedPath().includes(d("sound"))) sr(false);
 });
-R.onclose = () => {
-  L++;
-  P = "";
-  F = false;
-  z();
-};
-function z(e = ``) {
-  (d(`dots`).className = e),
-    (d(`dots`).innerHTML = Array.from(
-      { length: 6 },
-      (e, t) => `<div>` + (t < P.length ? `●` : ``) + `</div>`,
-    ).join(``));
-}
-for (let e of [...`123456789`, `Cerrar`, `0`, `Borrar`]) {
-  let t = document.createElement(`button`);
-  (t.innerHTML = e === `Borrar` ? p(`erase`) : e),
-    t.setAttribute(`aria-label`, e),
-    (t.onclick = () => ur(e)),
-    d(`pad`).append(t);
-}
-function ur(e) {
-  e === `Cerrar`
-    ? R.close()
-    : F ||
-      (e === `Borrar` ? (P = P.slice(0, -1)) : P.length < 6 && (P += e),
-      z(),
-      P.length === 6 && dr());
-}
-async function dr() {
-  if (F) return;
-  readDelay();
-  const feedback = d("feedback");
-  if (lr > Date.now()) {
-    P = "";
-    z();
-    feedback.textContent = "Espera un momento antes de volver a intentar.";
-    return;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") sr(false);
+  if (d("viewer").open && e.target.tagName !== "VIDEO") {
+    if (e.key === "ArrowRight") $(1);
+    if (e.key === "ArrowLeft") $(-1);
   }
-  const request = L;
-  F = true;
-  feedback.textContent = "Un instante…";
-  try {
-    const pending = openPreview(P);
-    P = "";
-    const access = await pending;
-    if (request !== L || !R.open) return;
-    z("ok");
-    feedback.textContent = "♥";
-    await et(440);
-    if (request !== L || !R.open) return;
-    R.close();
-    S = access;
-    cr = lr = 0;
-    rememberDelay();
-    tn = en = Date.now();
-    d("preview").hidden = false;
-    ei(2);
-    l(0.5, 0.56);
-  } catch (error) {
-    if (request !== L || !R.open) return;
-    if (error.name !== "OperationError") {
-      feedback.textContent = _;
-    } else {
-      cr++;
-      if (cr >= 5) {
-        lr = Date.now() + 60000;
-        cr = 0;
-        feedback.textContent = "Haz una pausa de un minuto.";
-      } else feedback.textContent = "Inténtalo otra vez.";
-      rememberDelay();
-    }
-    P = "";
-    z("error");
-  } finally {
-    if (request === L) F = false;
-  }
-}
-(d(`previewBtn`).onclick = () => {
-  d(`tools`).hidden = !d(`tools`).hidden;
-}),
-  f(`[data-sim]`).forEach((e) => (e.onclick = () => ei(Number(e.dataset.sim)))),
-  f(`[data-jump]`).forEach(
-    (e) =>
-      (e.onclick = () => {
-        S && (ei(2), ea(`a`, e.dataset.jump));
-      }),
-  );
-function ei(e) {
-  S && ((dt = e), (er = performance.now()), (d(`tools`).hidden = !0), Y(), E());
-}
-function ti() {
-  S &&
-    (Date.now() < tn - 5e3 ||
-      Date.now() - tn >= 18e5 ||
-      Date.now() - en >= 144e5) &&
-    ni();
-}
-for (let e of [`pointerdown`, `keydown`, `wheel`, `touchstart`])
-  window.addEventListener(
-    e,
-    () => {
-      ti(), S && (tn = Date.now());
-    },
-    { passive: !0, capture: !0 },
-  );
-function ni() {
-  (S = null),
-    (d(`preview`).hidden = d(`tools`).hidden = !0),
-    f(`dialog[open]`).forEach((e) => e.close()),
-    Y(),
-    E(),
-    D(!0);
-}
-(d(`end`).onclick = ni),
-  document.addEventListener(`keydown`, (e) => {
-    R.open
-      ? (/^\d$/.test(e.key) || e.key === `Backspace`) &&
-        (e.preventDefault(), ur(e.key === `Backspace` ? `Borrar` : e.key))
-      : (e.key === `Escape` && ((d(`tools`).hidden = !0), sr(!1)),
-        d(`viewer`).open &&
-          e.target.tagName !== `VIDEO` &&
-          (e.key === `ArrowRight` && $(1), e.key === `ArrowLeft` && $(-1)));
-  });
+});
 var B = d(`scene`),
   V = d(`viewer`),
   H,
@@ -912,7 +696,7 @@ async function ea(e, t) {
   if (!nr(e)) return;
   let n = ++ri;
   try {
-    let r = at(await w(e, C(e)));
+    let r = at(await w(e, x[e]));
     if (n !== ri || !nr(e)) return;
     (U = e), (H = r), (W = 0), Z(t);
   } catch {
@@ -1066,10 +850,7 @@ function Z(e) {
           await et(1530),
           t === G && Z(`reveal`));
       }),
-      (y
-        ? import(y.model)
-        : le(() => import(`./escena.js`), [], import.meta.url)
-      )
+      le(() => import(`./escena.js`), [], import.meta.url)
         .then((n) => {
           G !== t ||
             e ||
@@ -1091,7 +872,7 @@ function Z(e) {
     ),
       r(``, `finish`);
     let e = d(`last`);
-    w(n.last, C(U))
+    w(n.last, x[U])
       .then((n) => ta(e, n, t))
       .catch(() => {
         G === t &&
@@ -1122,7 +903,7 @@ function ta(e, t, n) {
 }
 async function na(e, t) {
   if (K?.group !== e) {
-    let t = w(e.large, C(U));
+    let t = w(e.large, x[U]);
     (K = { group: e, pr: t }),
       t.catch(() => {
         K?.group === e && (K = null);
@@ -1217,7 +998,7 @@ function ia(e) {
     aa(document.querySelector(`.mosaic`), a);
   let o = f(`.tile`);
   o.forEach((e, t) => (e.onclick = () => ca(W, t))),
-    w(n.small, C(U))
+    w(n.small, x[U])
       .then((t) => {
         n.items.forEach(({ t: [n, r] }, i) =>
           ta(o[i].querySelector(`img`), t.subarray(n, n + r), e),
@@ -1306,7 +1087,7 @@ async function ca(e, t) {
       h(si + 1) + `  /  ` + r.reduce((e, t) => e + t.items.length, 0)),
     (d(`frame`).innerHTML = `<div class="loader"></div>`);
   try {
-    let e = a.v ? await w(a.v, C(U)) : await na(i, a);
+    let e = a.v ? await w(a.v, x[U]) : await na(i, a);
     if (n !== ii || !V.open) return;
     let r = document.createElement(a.v ? `video` : `img`);
     a.v
