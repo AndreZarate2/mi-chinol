@@ -3,13 +3,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '49 4 31 12 *'
-    - cron: '6,21,48 5 31 12 *'
-    - cron: '17 6,10 31 12 *'
-    - cron: '11,34,49 4 1 1 *'
-    - cron: '6,21,48 5 1 1 *'
-    - cron: '17 6,10 1 1 *'
 permissions:
   contents: read
 concurrency:
@@ -26,9 +19,8 @@ jobs:
           persist-credentials: false
       - name: Revisar tamaño, rutas, integridad y horarios
         run: python3 .github/preparar.py --check
-      - name: Preparar archivos según la hora UTC de GitHub
+      - name: Preparar y comprobar los dos capítulos
         env:
-          EVENT: ${{ github.event_name }}
           APERTURA_DIRECTA: ${{ secrets.APERTURA_DIRECTA }}
         run: python3 .github/preparar.py
       - name: Empaquetar sitio estático

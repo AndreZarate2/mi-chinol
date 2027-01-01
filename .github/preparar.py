@@ -47,14 +47,13 @@ def prepare():
  for f in files:
   (dest/f).parent.mkdir(parents=True,exist_ok=True)
   shutil.copyfile(ROOT/f,dest/f)
- if os.environ.get('EVENT')=='schedule':
-  for target in OPEN.values():
-   diff=target-time.time()
-   if 0<diff<=3300:time.sleep(diff+.25)
- allowed=schedule(time.time())
- released={k:codes[k] if allowed[k] else None for k in allowed}
- (dest/'fecha.json').write_text(json.dumps(released,separators=(',',':')))
- assert all(not released[k] or time.time()>=OPEN[k] for k in OPEN)
- print('Sitio verificado. Capítulos disponibles:',sum(allowed.values()))
+ # Ambas fechas ya pasaron. Impedir que una nueva publicación vuelva a bloquear un capítulo.
+ if not all(schedule(time.time()).values()):
+  raise SystemExit('Aún no se ha alcanzado la fecha de apertura de ambos capítulos.')
+ output=dest/'fecha.json'
+ output.write_text(json.dumps(codes,separators=(',',':')))
+ if validate(output.read_text())!=codes:
+  raise SystemExit('Publicación incompleta.')
+ print('Sitio verificado. Los dos capítulos están disponibles.')
 if __name__=='__main__':prepare()
 
